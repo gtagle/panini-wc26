@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panini WC26 Tracker</title>
+<meta name="theme-color" content="#0C110E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WC26 Álbum">
+</head>
+<body>
+<style>
+:root{
+  --bg:#F1F3EC; --card:#FFFFFF; --card2:#F7F9F3; --ink:#182018; --muted:#66716A;
+  --line:#DCE1D6; --accent:#D40032; --accent-ink:#FFFFFF;
+  --ok:#177A41; --ok-soft:rgba(23,122,65,.12);
+  --gold:#A97F1F; --gold-soft:rgba(169,127,31,.14);
+  --spare:#1F5FA8; --spare-soft:rgba(31,95,168,.13);
+  --danger:#B3261E;
+  --shadow:0 1px 3px rgba(20,30,20,.08),0 8px 24px rgba(20,30,20,.07);
+  --font:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito","Varela Round",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0C110E; --card:#151B16; --card2:#1A211B; --ink:#EAF0E8; --muted:#8FA093;
+    --line:#242D26; --accent:#FF4D66; --accent-ink:#1A0208;
+    --ok:#3FAE6A; --ok-soft:rgba(63,174,106,.16);
+    --gold:#D9B34A; --gold-soft:rgba(217,179,74,.15);
+    --spare:#63A5E8; --spare-soft:rgba(99,165,232,.16);
+    --danger:#F2B8B5;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F1F3EC; --card:#FFFFFF; --card2:#F7F9F3; --ink:#182018; --muted:#66716A;
+  --line:#DCE1D6; --accent:#D40032; --accent-ink:#FFFFFF;
+  --ok:#177A41; --ok-soft:rgba(23,122,65,.12);
+  --gold:#A97F1F; --gold-soft:rgba(169,127,31,.14);
+  --spare:#1F5FA8; --spare-soft:rgba(31,95,168,.13);
+  --danger:#B3261E;
+  --shadow:0 1px 3px rgba(20,30,20,.08),0 8px 24px rgba(20,30,20,.07);
+}
+:root[data-theme="dark"]{
+  --bg:#0C110E; --card:#151B16; --card2:#1A211B; --ink:#EAF0E8; --muted:#8FA093;
+  --line:#242D26; --accent:#FF4D66; --accent-ink:#1A0208;
+  --ok:#3FAE6A; --ok-soft:rgba(63,174,106,.16);
+  --gold:#D9B34A; --gold-soft:rgba(217,179,74,.15);
+  --spare:#63A5E8; --spare-soft:rgba(99,165,232,.16);
+  --danger:#F2B8B5;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; padding-bottom:76px;
+  overscroll-behavior-y:contain;
+}
+button{font-family:var(--font); cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--spare); outline-offset:2px}
+.wrap{max-width:1060px; margin:0 auto; padding:0 12px}
+
+/* ---------- header ---------- */
+header.top{position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 0 8px}
+.brandrow{display:flex; align-items:baseline; gap:10px}
+.brand{font-weight:900; font-size:19px; letter-spacing:-.2px}
+.brand .red{color:var(--accent)}
+.bigcount{margin-left:auto; font-weight:900; font-size:19px; font-variant-numeric:tabular-nums}
+.bigcount small{color:var(--muted); font-weight:700; font-size:12px}
+.pbar{height:7px; border-radius:4px; background:var(--line); margin-top:7px; overflow:hidden; position:relative}
+.pbar>i{position:absolute; inset:0 auto 0 0; background:var(--ok); border-radius:4px; transition:width .35s ease}
+.chiprow{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap}
+.chip{font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:99px; background:var(--card); border:1px solid var(--line); color:var(--muted); font-variant-numeric:tabular-nums}
+.chip.gold{color:var(--gold); border-color:var(--gold); background:var(--gold-soft)}
+.chip.blue{color:var(--spare); border-color:var(--spare); background:var(--spare-soft)}
+.chip.green{color:var(--ok); border-color:var(--ok); background:var(--ok-soft)}
+
+/* ---------- quick bar ---------- */
+.quickbar{display:flex; gap:8px; margin:12px 0 10px}
+.quickbar input{
+  flex:1; min-width:0; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:12px; padding:11px 13px; font-size:16px; font-family:var(--font); font-weight:600;
+}
+.quickbar input::placeholder{color:var(--muted); font-weight:500}
+.destbtn{
+  border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px;
+  padding:0 13px; font-weight:800; font-size:13px; white-space:nowrap;
+}
+.destbtn.spares{color:var(--spare); border-color:var(--spare); background:var(--spare-soft)}
+.hint{font-size:11.5px; color:var(--muted); margin:0 2px 10px; line-height:1.45}
+.hint b{font-weight:800}
+
+/* ---------- team grid ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; padding-bottom:18px}
+.ttile{
+  position:relative; border:1px solid var(--line); background:var(--card); border-radius:14px;
+  color:var(--ink); padding:10px 8px 8px; text-align:left; display:flex; flex-direction:column; gap:2px;
+  transition:transform .08s ease; -webkit-tap-highlight-color:transparent; overflow:hidden;
+}
+.ttile:active{transform:scale(.96)}
+.ttile .flag{font-size:24px; line-height:1.15}
+.ttile .code{font-weight:900; font-size:14.5px; letter-spacing:.3px}
+.ttile .tname{font-size:10.5px; color:var(--muted); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ttile .tbar{height:4px; border-radius:2px; background:var(--line); margin-top:6px; overflow:hidden; position:relative}
+.ttile .tbar>i{position:absolute; inset:0 auto 0 0; border-radius:2px}
+.ttile .tstat{display:flex; align-items:center; gap:4px; margin-top:5px; font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums}
+.ttile .miss{color:var(--accent)}
+.ttile .done{color:var(--ok)}
+.ttile .sp{margin-left:auto; color:var(--spare)}
+.ttile.complete{border-color:var(--ok); background:linear-gradient(180deg,var(--ok-soft),var(--card))}
+.ttile.hidden{display:none}
+
+/* ---------- tabs ---------- */
+nav.tabs{
+  position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:center; gap:8px;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line);
+}
+nav.tabs button{
+  flex:1; max-width:220px; border:none; border-radius:12px; padding:9px 0 7px; background:transparent;
+  color:var(--muted); font-weight:800; font-size:12px; display:flex; flex-direction:column; align-items:center; gap:1px;
+}
+nav.tabs button .ic{font-size:20px; line-height:1.1}
+nav.tabs button.on{background:var(--card); color:var(--ink); box-shadow:var(--shadow)}
+
+/* ---------- team sheet ---------- */
+.sheetback{position:fixed; inset:0; z-index:50; background:rgba(10,14,10,.45); display:none}
+.sheetback.open{display:block}
+.sheet{
+  position:fixed; z-index:51; inset:auto 0 0 0; top:4dvh; background:var(--bg);
+  border-radius:20px 20px 0 0; display:none; flex-direction:column; overflow:hidden;
+  box-shadow:0 -6px 40px rgba(0,0,0,.25);
+}
+.sheet.open{display:flex; animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px); opacity:.4} to{transform:none; opacity:1}}
+@media (prefers-reduced-motion: reduce){ .sheet.open{animation:none} .pbar>i,.ttile{transition:none} }
+@media (min-width:760px){
+  .sheet{inset:5dvh 0; margin:0 auto; max-width:780px; border-radius:20px}
+}
+.shead{padding:12px 14px 0; border-bottom:1px solid var(--line); background:var(--bg)}
+.shead .row1{display:flex; align-items:center; gap:10px}
+.shead .flag{font-size:30px}
+.shead h2{margin:0; font-size:18px; font-weight:900; letter-spacing:-.2px}
+.shead .sub{font-size:11.5px; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums}
+.xbtn{margin-left:auto; border:1px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:99px; width:34px; height:34px; font-size:15px; font-weight:900; flex:none}
+.srow2{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap}
+.mini{border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px;
+  padding:7px 11px; font-size:12px; font-weight:800; display:flex; align-items:center; gap:5px}
+.mini.warn{color:var(--danger)}
+.seg{display:flex; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.seg button{border:none; background:transparent; color:var(--muted); padding:7px 14px; font-size:12px; font-weight:800}
+.seg button.on{background:var(--ink); color:var(--bg)}
+.seg button.on.sp{background:var(--spare); color:#fff}
+.photoarea{display:none; background:#000; text-align:center; max-height:34dvh; overflow:auto}
+.photoarea.show{display:block}
+.photoarea img{max-width:100%; display:block; margin:0 auto}
+.photoarea.zoom img{max-width:220%; width:220%}
+.sbody{overflow-y:auto; padding:12px 14px 30px; flex:1}
+.sgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:7px}
+@media (min-width:760px){ .sgrid{grid-template-columns:repeat(5,1fr)} }
+.stile{
+  position:relative; border:1.5px dashed var(--line); border-radius:12px; background:var(--card2);
+  padding:8px 7px; min-height:74px; text-align:left; display:flex; flex-direction:column; gap:2px;
+  transition:transform .07s ease; -webkit-tap-highlight-color:transparent; color:var(--ink);
+}
+.stile:active{transform:scale(.94)}
+.stile .num{font-weight:900; font-size:16px; font-variant-numeric:tabular-nums; color:var(--muted); display:flex; align-items:center; gap:4px}
+.stile .nm{font-size:9.8px; line-height:1.25; font-weight:650; color:var(--muted);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.stile.owned{border-style:solid; border-color:var(--ok); background:var(--ok-soft)}
+.stile.owned .num{color:var(--ok)}
+.stile.owned .nm{color:var(--ink)}
+.stile.foil{border-color:var(--gold)}
+.stile.foil .num::after{content:"✦"; font-size:10px; color:var(--gold)}
+.stile.foil.owned{background:var(--gold-soft); border-color:var(--gold)}
+.stile.foil.owned .num{color:var(--gold)}
+.stile .dupe{
+  position:absolute; top:5px; right:5px; background:var(--spare); color:#fff; font-size:10px;
+  font-weight:900; border-radius:99px; padding:1.5px 6px; font-variant-numeric:tabular-nums;
+}
+.stile .minus{
+  position:absolute; bottom:5px; right:5px; width:24px; height:24px; border-radius:99px;
+  border:1px solid var(--spare); color:var(--spare); background:var(--card); font-weight:900; font-size:14px;
+  display:flex; align-items:center; justify-content:center; padding:0;
+}
+.sparemode .stile{border-style:solid}
+.checkmark{position:absolute; top:5px; right:6px; color:var(--ok); font-size:11px; font-weight:900}
+.stile.foil .checkmark{color:var(--gold)}
+
+/* ---------- trade view ---------- */
+.statrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin:12px 0}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px}
+.stat .v{font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.3px}
+.stat .l{font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-top:2px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
+.card h3{margin:0 0 4px; font-size:14.5px; font-weight:900}
+.card p.d{margin:0 0 10px; font-size:12px; color:var(--muted); line-height:1.5}
+.listbox{
+  background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+  font-size:12.5px; line-height:1.7; max-height:220px; overflow:auto; white-space:pre-wrap;
+  font-variant-numeric:tabular-nums; font-weight:600; overflow-x:auto;
+}
+.btnrow{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+.btn{
+  border:none; border-radius:11px; padding:10px 16px; font-size:13px; font-weight:800;
+  background:var(--ink); color:var(--bg);
+}
+.btn.red{background:var(--accent); color:var(--accent-ink)}
+.btn.ghost{background:var(--card); color:var(--ink); border:1.5px solid var(--line)}
+.btn.dangr{background:transparent; color:var(--danger); border:1.5px solid var(--danger)}
+textarea.paste{
+  width:100%; min-height:90px; border:1.5px solid var(--line); border-radius:10px; background:var(--card2);
+  color:var(--ink); font-family:var(--font); font-size:14px; padding:10px; resize:vertical;
+}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed; left:50%; bottom:86px; transform:translateX(-50%); z-index:80;
+  background:var(--ink); color:var(--bg); border-radius:12px; padding:10px 16px; font-size:13px;
+  font-weight:700; box-shadow:var(--shadow); display:none; align-items:center; gap:12px; max-width:92vw;
+}
+#toast.show{display:flex}
+#toast button{border:none; background:transparent; color:var(--gold); font-weight:900; font-size:13px; padding:0}
+.empty{color:var(--muted); font-size:13px; text-align:center; padding:30px 10px; font-weight:600}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">⚽ WC26 <span class="red">Tracker</span></div>
+      <div class="bigcount" id="hCount">0<small>/980</small></div>
+    </div>
+    <div class="pbar"><i id="hBar" style="width:0%"></i></div>
+    <div class="chiprow">
+      <span class="chip green" id="hPct">0%</span>
+      <span class="chip gold" id="hFoil">✦ 0/116 foils</span>
+      <span class="chip blue" id="hSpare">⇄ 0 spares</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-album">
+    <div class="quickbar">
+      <input id="qin" type="text" autocomplete="off" autocapitalize="characters"
+        placeholder="Quick add — try: mex 7 12-15" aria-label="Quick add stickers or filter teams">
+      <button class="destbtn" id="qdest" title="Where quick-added stickers go">→ Album</button>
+    </div>
+    <p class="hint">Type codes &amp; press Enter: <b>mex 7</b> · <b>arg 3-9 13</b> · <b>fwc 2</b> — or several teams at once: <b>mex 4 7 bra 12</b>. In <b>→ Spares</b> mode, <b>7x3</b> adds three spares of #7. Typing letters filters the teams below.</p>
+    <div class="grid" id="teamGrid"></div>
+  </section>
+
+  <section id="view-trade" style="display:none">
+    <div class="statrow">
+      <div class="stat"><div class="v" id="tOwn">0</div><div class="l">Owned</div></div>
+      <div class="stat"><div class="v" id="tMiss">980</div><div class="l">Missing</div></div>
+      <div class="stat"><div class="v" id="tSpare">0</div><div class="l">Spares</div></div>
+      <div class="stat"><div class="v" id="tFoil">0/116</div><div class="l">Foils owned</div></div>
+    </div>
+
+    <div class="card">
+      <h3>🔍 Missing list</h3>
+      <p class="d">Everything you still need, grouped by team. Copy &amp; paste into WhatsApp to trade.</p>
+      <div class="listbox" id="missBox"></div>
+      <div class="btnrow"><button class="btn red" id="copyMiss">Copy missing list</button></div>
+    </div>
+
+    <div class="card">
+      <h3>⇄ Spares for trade</h3>
+      <p class="d">Your duplicate pile. <b>2×3</b> means three spare copies of sticker 2.</p>
+      <div class="listbox" id="spareBox"></div>
+      <div class="btnrow"><button class="btn" id="copySpare">Copy spares list</button></div>
+    </div>
+
+    <div class="card">
+      <h3>📷 Scan album pages with Claude</h3>
+      <p class="d">Photograph your open album, send the photos to Claude (claude.ai or the Claude app) with the scan prompt below, then paste Claude's answer into the import box — it fills your album automatically.</p>
+      <div class="btnrow">
+        <button class="btn ghost" id="copyPrompt">Copy scan prompt</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📥 Import</h3>
+      <p class="d">Paste scan lines like <b>MEX: 1 3 5-9 13</b> (marks them owned), spare lines like <b>spares MEX: 4x2 7</b>, or a full backup.</p>
+      <textarea class="paste" id="importBox" placeholder="MEX: 1 3 5-9 13&#10;ARG: 1-12 17"></textarea>
+      <div class="btnrow">
+        <button class="btn" id="doImport">Import</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💾 Backup &amp; sync</h3>
+      <p class="d">Progress is saved on this device automatically. To move it to another device (phone ⇄ desktop), export here and import there.</p>
+      <div class="btnrow">
+        <button class="btn ghost" id="expFile">Download backup</button>
+        <button class="btn ghost" id="expCopy">Copy backup</button>
+        <button class="btn dangr" id="resetAll">Reset everything</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button id="tabAlbum" class="on"><span class="ic">📖</span>Album</button>
+  <button id="tabTrade"><span class="ic">⇄</span>Trade &amp; Sync</button>
+</nav>
+
+<div class="sheetback" id="sheetBack"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="shead">
+    <div class="row1">
+      <span class="flag" id="shFlag">🏳️</span>
+      <div>
+        <h2 id="shName">Team</h2>
+        <div class="sub" id="shSub">0/20 · 0 spares</div>
+      </div>
+      <button class="xbtn" id="shClose" aria-label="Close">✕</button>
+    </div>
+    <div class="srow2">
+      <div class="seg">
+        <button id="modeAlbum" class="on">Album</button>
+        <button id="modeSpares">Spares +</button>
+      </div>
+      <button class="mini" id="shPhoto">📷 Photo</button>
+      <button class="mini" id="shCopy">📋 Missing</button>
+      <button class="mini" id="shAll">✓ All</button>
+    </div>
+  </div>
+  <div class="photoarea" id="photoArea"><img id="photoImg" alt="Album page photo"></div>
+  <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+  <div class="sbody"><div class="sgrid" id="sgrid"></div></div>
+</div>
+
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" style="display:none">UNDO</button></div>
+
+<script>
+const DATA = {"fwc":{"codes":["00","FWC1","FWC2","FWC3","FWC4","FWC5","FWC6","FWC7","FWC8","FWC9","FWC10","FWC11","FWC12","FWC13","FWC14","FWC15","FWC16","FWC17","FWC18","FWC19"],"names":["Panini Logo","Official Emblem","Official Emblem","Tournament","Tournament","Tournament","Host: Canada","Host: Mexico","Host: USA","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum","FIFA Museum"]},"order":["ALG","ARG","AUS","AUT","BEL","BIH","BRA","CAN","CIV","COD","COL","CPV","CRO","CUW","CZE","ECU","EGY","ENG","ESP","FRA","GER","GHA","HAI","IRN","IRQ","JOR","JPN","KOR","KSA","MAR","MEX","NED","NOR","NZL","PAN","PAR","POR","QAT","RSA","SCO","SEN","SUI","SWE","TUN","TUR","URU","USA","UZB"],"teams":{"ALG":{"n":"Algeria","f":"🇩🇿","names":["Badge","Badge","Ramy Bensebaini","Youcef Atal","Rayan Aït-Nouri","Mohamed Amine Tougai","Aïssa Mandi","Ismael Bennacer","Houssem Aquar","Hicham Boudaoui","Ramiz Zerrouki","Nabil Bentalab","Team Photo","Farés Chaibi","Riyad Mahrez","Said Benrahma","Anis Hadj Moussa","Amine Gouiri","Baghdad Bounedjah","Mohammed Amoura"]},"ARG":{"n":"Argentina","f":"🇦🇷","names":["Badge","Badge","Nahuel Molina","Cristian Romero","Nicolas Otamendi","Nicolas Tagliafico","Leonardo Balerdi","Enzo Fernandez","Alexis Mac Allister","Rodrigo De Paul","Exequiel Palacios","Leandro Paredes","Team Photo","Nico Paz","Franco Mastantuono","Nico Gonzalez","Lionel Messi","Lautaro Martinez","Julian Alvarez","Giuliano Simeone"]},"AUS":{"n":"Australia","f":"🇦🇺","names":["Badge","Badge","Joe Gauci","Harry Souttar","Alessandro Circati","Jordan Bos","Aziz Behich","Cameron Burgess","Lewis Miller","Milos Degenek","Jackson Irvine","Riley McGree","Team Photo","Aiden O'Neill","Connor Metcalfe","Patrick Yazbek","Craig Goodwin","Kusini Vengi","Nestory Irankunda","Mohamed Touré"]},"AUT":{"n":"Austria","f":"🇦🇹","names":["Badge","Badge","Patrick Pentz","David Alaba","Kevin Danso","Philipp Lienhart","Stefan Posch","Phillipp Mwene","Alexander Prass","Xaver Schlager","Marcel Sabitzer","Konrad Laimer","Team Photo","Florian Grillitsch","Nicolas Seiwald","Romano Schmid","Patrick Wimmer","Christoph Baumgartner","Michael Gregoritsch","Marko Arnautović"]},"BEL":{"n":"Belgium","f":"🇧🇪","names":["Badge","Badge","Arthur Theate","Timothy Castagne","Zeno Debast","Brandon Mechele","Maxim De Cuyper","Thomas Meunier","Youri Tielemans","Amadou Onana","Nicolas Raskin","Alexis Saelemaekers","Team Photo","Hans Vanaken","Kevin De Bruyne","Jérémy Doku","Charles De Ketelaere","Leandro Trossard","Loïs Openda","Romelu Lukaku"]},"BIH":{"n":"Bosnia and Herzegovina","f":"🇧🇦","names":["Badge","Badge","Amer Dedic","Sead Kolasinac","Tarik Muharemovic","Nihad Mujakic","Nikola Katic","Amir Hadziahmetovic","Benjamin Tahirovic","Armin Gigovic","Ivan Sunjic","Ivan Basic","Team Photo","Dzenis Burnic","Esmir Bajraktarevic","Amar Memic","Ermedin Demirovic","Edin Dzeko","Samed Bazdar","Haris Tabakovic"]},"BRA":{"n":"Brazil","f":"🇧🇷","names":["Badge","Badge","Bento","Marquinhos","Éder Militão","Gabriel Magalhães","Danilo","Wesley","Lucas Paquetá","Casemiro","Bruno Guimarães","Luiz Henrique","Team Photo","Vinicius Júnior","Rodrygo","João Pedro","Matheus Cunha","Gabriel Martinelli","Raphinha","Estévão"]},"CAN":{"n":"Canada","f":"🇨🇦","names":["Badge","Badge","Alphonso Davies","Alistair Johnston","Samuel Adekugbe","Riche Larvea","Derek Cornelius","Moïse Bombito","Kamal Miller","Stephen Eustáquio","Ismaël Koné","Jonathan Osorio","Team Photo","Jacob Shaffelburg","Mathieu Choinière","Niko Sigur","Tajon Buchanan","Liam Millar","Cyle Larin","Jonathan David"]},"CIV":{"n":"Ivory Coast","f":"🇨🇮","names":["Badge","Badge","Ghislain Konan","Wilfried Singo","Odilon Kossounou","Evan Ndicka","Willy Boly","Emmanuel Agbadou","Ousmane Diomande","Franck Kessie","Seko Fofana","Ibrahim Sangare","Team Photo","Jean-Philippe Gbamin","Amad Diallo","Sébastien Haller","Simon Adingra","Yan Diomande","Evann Guessand","Oumar Diakite"]},"COD":{"n":"DR Congo","f":"🇨🇩","names":["Badge","Badge","Aaron Wan-Bissaka","Axel Tuanzebe","Arthur Masuaku","Chancel Mbemba","Joris Kayembe","Charles Pickel","Ngal'ayel Mukau","Edo Kayembe","Samuel Moutoussamy","Noah Sadiki","Team Photo","Théo Bongonda","Meschak Elia","Yoane Wissa","Brian Cipenga","Fiston Mayele","Cédric Bakambu","Nathanaël Mbuku"]},"COL":{"n":"Colombia","f":"🇨🇴","names":["Badge","Badge","David Ospina","Dávinson Sánchez","Yerry Mina","Daniel Munoz","Johan Mojica","Jhon Lucumí","Santiago Arias","Jefferson Lerma","Kevin Castaño","Richard Rios","Team Photo","James Rodriguez","Juan Fernando Quintero","Jorge Carrascal","Jon Arias","Jhon Cordova","Luis Suarez","Luis Diaz"]},"CPV":{"n":"Cape Verde","f":"🇨🇻","names":["Badge","Badge","Logan Costa","Pico","Diney","Steven Moreira","Wagner Pina","Joao Paulo","Yannick Semedo","Kevin Pina","Patrick Andrade","Jamiro Monteiro","Team Photo","Deroy Duarte","Garry Rodrigues","Jovane Cabral","Ryan Mendes","Dailon Livramento","Willy Semedo","Bebe"]},"CRO":{"n":"Croatia","f":"🇭🇷","names":["Badge","Badge","Duje Caleta-Car","Josko Gvardiol","Josip Stanišić","Luka Vušković","Josip Sutalo","Kristijan Jakic","Luka Modrić","Mateo Kovacic","Martin Baturina","Lovro Majer","Team Photo","Mario Pasalic","Petar Sucic","Ivan Perišić","Marco Pasalic","Ante Budimir","Andrej Kramarić","Franjo Ivanovic"]},"CUW":{"n":"Curaçao","f":"🇨🇼","names":["Badge","Badge","Armando Obispo","Sherel Floranus","Jurien Gaari","Joshua Brenet","Roshon Van Eijma","Shurandy Sambo","Livano Comenencia","Godfried Roemeratoe","Juninho Bacuna","Leandro Bacuna","Team Photo","Tahith Chong","Kenji Gorre","Jearl Margaritha","Jurgen Locadia","Jeremy Antonisse","Gervane Kastaneer","Sontje Hansen"]},"CZE":{"n":"Czech Republic","f":"🇨🇿","names":["Badge","Badge","Jindrich Stanek","Ladislav Krejci","Vladimir Coufal","Jaroslav Zeleny","Tomas Holes","David Zima","Michal Sadilek","Lukas Provod","Lukas Cerv","Tomas Soucek","Team Photo","Pavel Sulc","Matej Vydra","Vasil Kusej","Tomas Chory","Vaclav Cerny","Adam Hlozek","Patrik Schick"]},"ECU":{"n":"Ecuador","f":"🇪🇨","names":["Badge","Badge","Gonzalo Valle","Piero Hincapié","Pervis Estupiñán","Willian Pacho","Ángelo Preciado","Joel Ordóñez","Moises Caicedo","Alan Franco","Kendry Paez","Pedro Vite","Team Photo","John Veboah","Leonardo Campana","Gonzalo Plata","Nilson Angulo","Alan Minda","Kevin Rodriguez","Enner Valencia"]},"EGY":{"n":"Egypt","f":"🇪🇬","names":["Badge","Badge","Mohamed Hany","Mohamed Hamdy","Yasser Ibrahim","Khaled Sobhi","Ramy Rabia","Hossam Abdelmaguid","Ahmed Fatouh","Marwan Attia","Zizo","Hamdy Fathy","Team Photo","Mohamed Lasheen","Emam Ashour","Osama Faisal","Mohamed Salah","Mostafa Mohamed","Trezeguet","Omar Marmoush"]},"ENG":{"n":"England","f":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","names":["Badge","Badge","John Stones","Marc Guéhi","Ezri Konsa","Trent Alexander-Arnold","Reece James","Dan Burn","Jordan Henderson","Declan Rice","Jude Bellingham","Cole Palmer","Team Photo","Morgan Rogers","Anthony Gordon","Phil Foden","Bukayo Saka","Harry Kane","Marcus Rashford","Ollie Watkins"]},"ESP":{"n":"Spain","f":"🇪🇸","names":["Badge","Badge","Robin Le Normand","Aymeric Laporte","Dean Huijsen","Pedro Porro","Dani Carvajal","Marc Cucurella","Martín Zubimendi","Rodri","Pedri","Fabian Ruiz","Team Photo","Mikel Merino","Lamine Yamal","Dani Olmo","Nico Williams","Ferran Torres","Álvaro Morata","Mikel Oyarzabal"]},"FRA":{"n":"France","f":"🇫🇷","names":["Badge","Badge","Theo Hernandez","William Saliba","Jules Kounde","Ibrahima Konate","Dayot Upamecano","Lucas Digne","Aurélien Tchouaméni","Eduardo Camavinga","Manu Kone","Adrien Rabiot","Team Photo","Michael Olise","Ousmane Dembele","Bradley Barcola","Désiré Doué","Kingsley Coman","Hugo Ekitike","Kylian Mbappe"]},"GER":{"n":"Germany","f":"🇩🇪","names":["Badge","Badge","Jonathan Tah","David Raum","Nico Schlotterbeck","Antonio Rüdiger","Waldemar Anton","Ridle Baku","Maximilian Mittelstadt","Joshua Kimmich","Florian Wirtz","Felix Nmecha","Team Photo","Leon Goretzka","Jamal Musiala","Serge Gnabry","Kai Havertz","Leroy Sane","Karim Adeyemi","Nick Woltemade"]},"GHA":{"n":"Ghana","f":"🇬🇭","names":["Badge","Badge","Tariq Lamptey","Mohammed Salisu","Alidu Seidu","Alexander Djiku","Gideon Mensah","Caleb Yirenkyi","Abdul Issahaku Fatawu","Thomas Partey","Salis Abdul Samed","Kamaldeen Sulemana","Team Photo","Mohammed Kudus","Inaki Williams","Jordan Ayew","Andrew Ayew","Joseph Paintsil","Osman Bukari","Antoine Semenyo"]},"HAI":{"n":"Haiti","f":"🇭🇹","names":["Badge","Badge","Carlens Arcus","Martin Expérience","Jean-Kevin Duverne","Ricardo Adé","Duke Lacroix","Garven Metusala","Hannes Delcroix","Leverton Pierre","Danley Jean Jacques","Jean-Ricner Bellegarde","Team Photo","Christopher Attys","Derrick Etienne Jr","Josue Casimir","Ruben Providence","Duckens Nazon","Louicius Deedson","Frantzdy Pierrot"]},"IRN":{"n":"Iran","f":"🇮🇷","names":["Badge","Badge","Morteza Pouraliganji","Ehsan Hajsafi","Milad Mohammadi","Shojae Khalilzadeh","Ramin Rezaeian","Hossein Kanaani","Sadegh Moharrami","Saleh Hardani","Saeed Ezatolahi","Saman Ghoddos","Team Photo","Omid Noorafkan","Roozbeh Cheshmi","Mohammad Mohebi","Sardar Azmoun","Mehdi Taremi","Alireza Jahanbakhsh","Ali Gholizadeh"]},"IRQ":{"n":"Iraq","f":"🇮🇶","names":["Badge","Badge","Rebin Sulaka","Hussein Ali","Akam Hashem","Merchas Doski","Zaid Tahseen","Manaf Younis","Zidane Iqbal","Amir Al-Ammari","Ibrahim Bavesh","Ali Jasim","Team Photo","Youssef Amyn","Aimar Sher","Marko Farji","Osama Rashid","Ali Al-Hamadi","Aymen Hussein","Mohanad Ali"]},"JOR":{"n":"Jordan","f":"🇯🇴","names":["Badge","Badge","Ihsan Haddad","Mohammad Abu Hashish","Yazan Al-Arab","Abdallah Nasib","Saleem Obaid","Mohammad Abualnadi","Ibrahim Saadeh","Nizar Al-Rashdan","Noor Al-Rawabdeh","Mohannad Abu Taha","Team Photo","Amer Jamous","Musa Al-Taamari","Yazan Al-Naimat","Mahmoud Al-Mardi","Ali Olwan","Mohammad Abu Zrayq","Ibrahim Sabra"]},"JPN":{"n":"Japan","f":"🇯🇵","names":["Badge","Badge","Henry Heroki Mochizuki","Ayumu Seko","Junnosuke Suzuki","Shogo Taniguchi","Tsuyoshi Watanabe","Kaishu Sano","Yuki Soma","Ao Tanaka","Daichi Kamada","Takefusa Kubo","Team Photo","Ritsu Doan","Keito Nakamura","Takumi Minamino","Shuto Machino","Junya Ito","Koki Ogawa","Ayase Ueda"]},"KOR":{"n":"South Korea","f":"🇰🇷","names":["Badge","Badge","Seung-Gyu Kim","Min-jae Kim","Yu-min Cho","Young-woo Seol","Han-beom Lee","Tae-seok Lee","Myung-jae Lee","Jae-sung Lee","In-beom Hwang","Kang-in Lee","Team Photo","Seung-ho Paik","Jens Castrop","Dongg-yeong Lee","Gue-sung Cho","Heung-min Son","Hee-chan Hwang","Hyeon-Gyu Oh"]},"KSA":{"n":"Saudi Arabia","f":"🇸🇦","names":["Badge","Badge","Abdulrahman Al-Sanbi","Saud Abdulhamid","Nawaf Bouwashl","Jihad Thakri","Moteb Al-Harbi","Hassan Altambakti","Musab Aljuwayr","Ziyad Aljohani","Abdullah Alkhaibari","Nasser Aldawsari","Team Photo","Saleh Abu Alshamat","Marwan Alsahafi","Salem Aldawsari","Abdulrahman Al-Aboud","Feras Akbrikan","Saleh Alshehri","Abdullah Al-Hamdan"]},"MAR":{"n":"Morocco","f":"🇲🇦","names":["Badge","Badge","Munir El Kajoui","Achraf Hakimi","Noussair Mazraoui","Nayef Aguerd","Roman Saiss","Jawad El Yamio","Adam Masina","Sofyan Amrabat","Azzedine Ounahi","Eliesse Ben Seghir","Team Photo","Bilal El Khannouss","Ismael Saibari","Youssef En-Nesyri","Abde Ezzalzouli","Soufiane Rahimi","Brahim Diaz","Ayoub El Kaabi"]},"MEX":{"n":"Mexico","f":"🇲🇽","names":["Badge","Badge","Johan Vasquez","Jorge Sánchez","Cesar Montes","Jesus Gallardo","Israel Reyes","Diego Lainez","Carlos Rodriguez","Edson Alvarez","Orbelin Pineda","Marcel Ruiz","Team Photo","Érick Sánchez","Hirving Lozano","Santiago Giménez","Raúl Jiménez","Alexis Vega","Roberto Alvarado","Cesar Huerta"]},"NED":{"n":"Netherlands","f":"🇳🇱","names":["Badge","Badge","Virgil van Dijk","Micky van de Ven","Jurrien Timber","Denzel Dumfries","Nathan Aké","Jeremie Frimpong","Jan Paul van Hecke","Tijjani Reijnders","Ryan Gravenberch","Teun Koopmeiners","Team Photo","Frenkie de Jong","Xavi Simons","Justin Kluivert","Memphis Depay","Donyell Malen","Wout Weghorst","Cody Gakpo"]},"NOR":{"n":"Norway","f":"🇳🇴","names":["Badge","Badge","Julian Ryerson","Leo Ostigård","Kristoffer Vassbakk Ajer","Marcus Holmgren Pedersen","David Møller Wolfe","Torbjørn Heggem","Morten Thorsby","Martin Ødegaard","Sander Berge","Andreas Schjelderup","Team Photo","Patrick Berg","Erling Haaland","Alexander Sørloth","Aron Dønnum","Jorgen Strand Larsen","Antonio Nusa","Oscar Bobb"]},"NZL":{"n":"New Zealand","f":"🇳🇿","names":["Badge","Badge","Alex Paulsen","Michael Boxall","Liberato Cacace","Tim Payne","Tyler Bindon","Francis de Vries","Finn Surman","Joe Bell","Sarpreet Singh","Ryan Thomas","Team Photo","Matthew Garbett","Marko Stamenić","Ben Old","Chris Wood","Elijah Just","Callum McCowatt","Kosta Barbarouses"]},"PAN":{"n":"Panama","f":"🇵🇦","names":["Badge","Badge","Luis Mejia","Fidel Escobar","Andres Andrade","Michael Amir Murillo","Eric Davis","Jose Cordoba","Cesar Blackman","Cristian Martinez","Aníbal Godoy","Adalberto Carrasquilla","Team Photo","Édgar Bárcenas","Carlos Harvey","Ismael Díaz","Jose Fajardo","Cecilio Waterman","Jose Luiz Rodriguez","Alberto Quintero"]},"PAR":{"n":"Paraguay","f":"🇵🇾","names":["Badge","Badge","Orlando Gill","Gustavo Gomez","Fabián Balbuena","Juan José Cáceres","Omar Alderete","Junior Alonso","Mathías Villasanti","Diego Gomez","Damián Bobadilla","Andres Cubas","Team Photo","Matias Galarza Fonda","Julio Enciso","Alejandro Romero Gamarra","Miguel Almirón","Ramon Sosa","Angel Romero","Antonio Sanabria"]},"POR":{"n":"Portugal","f":"🇵🇹","names":["Badge","Badge","Jose Sa","Ruben Dias","João Cancelo","Diogo Dalot","Nuno Mendes","Gonçalo Inácio","Bernardo Silva","Bruno Fernandes","Ruben Neves","Vitinha","Team Photo","João Neves","Cristiano Ronaldo","Francisco Trincao","João Felix","Gonçalo Ramos","Pedro Neto","Rafael Leão"]},"QAT":{"n":"Qatar","f":"🇶🇦","names":["Badge","Badge","Sultan Albrake","Lucas Mendes","Homam Ahmed","Boualem Khoukhi","Pedro Miguel","Tarek Salman","Mohamed Al-Mannai","Karim Boudiaf","Assim Madibo","Ahmed Fatehi","Team Photo","Mohammed Waad","Abdulaziz Hatem","Hassan Al-Haydos","Edmilson Junior","Akram Hassan Afif","Ahmed Al Ganehi","Almoez Ali"]},"RSA":{"n":"South Africa","f":"🇿🇦","names":["Badge","Badge","Sipho Chaine","Aubrey Modiba","Samukele Kabini","Mbekezeli Mbokazi","Khulumani Ndamane","Siyabonga Ngezana","Khuliso Mudau","Nkosinathi Sibisi","Teboho Mokoena","Thalente Mbatha","Team Photo","Bathasi Aubaas","Yaya Sithole","Sipho Mbule","Lyle Foster","Iqraam Rayners","Mohau Nkota","Oswin Appollis"]},"SCO":{"n":"Scotland","f":"🏴󠁧󠁢󠁳󠁣󠁴󠁿","names":["Badge","Badge","Jack Hendry","Kieran Tierney","Aaron Hickey","Andrew Robertson","Scott McKenna","John Souttar","Anthony Ralston","Grant Hanley","Scott McTominay","Billy Gilmour","Team Photo","Lewis Ferguson","Ryan Christie","Kenny McLean","John McGinn","Lyndon Dykes","Che Adams","Ben Gannon-Doak"]},"SEN":{"n":"Senegal","f":"🇸🇳","names":["Badge","Badge","Yehvann Diouf","Moussa Niakhaté","Abdoulaye Seck","Ismail Jakobs","El Hadji Malick Diouf","Kalidou Koulibaly","Idrissa Gana Gueye","Pape Matar Sarr","Pape Gueye","Habib Diarra","Team Photo","Lamine Camara","Sadio Mane","Ismaïla Sarr","Boulaye Dia","Iliman Ndiaye","Nicolas Jackson","Krepin Diatta"]},"SUI":{"n":"Switzerland","f":"🇨🇭","names":["Badge","Badge","Yvon Mvogo","Manuel Akanji","Ricardo Rodriguez","Nico Elvedi","Aurèle Amenda","Silvan Widmer","Granit Xhaka","Denis Zakaria","Remo Freuler","Fabian Rieder","Team Photo","Ardon Jashari","Johan Manzambi","Michel Aebischer","Breel Embolo","Ruben Vargas","Dan Ndoye","Zeki Amdouni"]},"SWE":{"n":"Sweden","f":"🇸🇪","names":["Badge","Badge","Isak Hien","Gabriel Gudmundsson","Emil Holm","Victor Nilsson Lindelöf","Gustaf Lagerbielke","Lucas Bergvall","Hugo Larsson","Jesper Karlström","Yasin Ayari","Mattias Svanberg","Team Photo","Daniel Svensson","Ken Sema","Roony Bardghji","Dejan Kulusevski","Anthony Elanga","Alexander Isak","Viktor Gyökeres"]},"TUN":{"n":"Tunisia","f":"🇹🇳","names":["Badge","Badge","Aymen Dahmen","Yan Valery","Montassar Talbi","Yassine Meriah","Ali Abdi","Dylan Bronn","Ellyes Skhiri","Aissa Laidouni","Ferjani Sassi","Mohamed Ali Ben Romdhane","Team Photo","Hannibal Mejbri","Elias Achouri","Elias Saad","Hazem Mastouri","Ismael Gharbi","Sayfallah Ltaief","Naim Sliti"]},"TUR":{"n":"Turkey","f":"🇹🇷","names":["Badge","Badge","Mert Muldur","Zeki Celik","Abdulkerim Bardakci","Caglar Soyuncu","Merih Demiral","Ferdi Kadioglu","Kaan Ayhan","Ismail Yuksek","Hakan Calhanoglu","Orkun Kokcu","Team Photo","Arda Guler","Irfan Can Kahveci","Yunus Akgun","Can Uzun","Baris Alper Yilmaz","Kerem Akturkoglu","Kenan Yildiz"]},"URU":{"n":"Uruguay","f":"🇺🇾","names":["Badge","Badge","Santiago Mele","Ronald Araujo","José María Giménez","Sebastian Caceres","Mathias Olivera","Guillermo Varela","Nahitan Nandez","Federico Valverde","Giorgian De Arrascaeta","Rodrigo Bentancur","Team Photo","Manuel Ugarte","Nicolás de la Cruz","Maxi Araujo","Darwin Núñez","Federico Viñas","Rodrigo Aguirre","Facundo Pellistri"]},"USA":{"n":"USA","f":"🇺🇸","names":["Badge","Badge","Chris Richards","Tim Ream","Mark McKenzie","Alex Freeman","Antonee Robinson","Tyler Adams","Tanner Tessmann","Weston McKenny","Christian Roldan","Timothy Weah","Team Photo","Diego Luna","Malik Tillman","Christian Pulisic","Brenden Aaronson","Ricardo Pepi","Haji Wright","Folarin Balogun"]},"UZB":{"n":"Uzbekistan","f":"🇺🇿","names":["Badge","Badge","Farrukh Savfiev","Sherzod Nasrullaev","Umar Eshmurodov","Husniddin Aliqulov","Rustamjon Ashurmatov","Khojiakbar Alijonov","Abdukodir Khusanov","Odiljon Hamrobekov","Otabek Shukurov","Jamshid Iskanderov","Team Photo","Azizbek Turgunboev","Khojimat Erkinov","Eldor Shomurodov","Oston Urunov","Jaloliddin Masharipov","Igor Sergeev","Abbosbek Fayzullaev"]}}};
+
+const COLORS = {
+ FWC:"#B98B1D",ALG:"#2CA05A",ARG:"#6CACE4",AUS:"#FFB81C",AUT:"#EF3340",BEL:"#E30613",
+ BIH:"#002F6C",BRA:"#FEDD00",CAN:"#EF3340",CIV:"#FF8200",COD:"#007FFF",COL:"#FCD116",
+ CPV:"#0033A0",CRO:"#ED1C24",CUW:"#002B7F",CZE:"#D7141A",ECU:"#FFD100",EGY:"#CE1126",
+ ENG:"#CF081F",ESP:"#AA151B",FRA:"#002654",GER:"#2B2B2B",GHA:"#006B3F",HAI:"#00209F",
+ IRN:"#239F40",IRQ:"#CE1126",JOR:"#CE1126",JPN:"#0A2896",KOR:"#CD2E3A",KSA:"#006C35",
+ MAR:"#C1272D",MEX:"#006847",NED:"#F36C21",NOR:"#BA0C2F",NZL:"#5A5A5A",PAN:"#DA121A",
+ PAR:"#D52B1E",POR:"#DA291C",QAT:"#8A1538",RSA:"#007749",SCO:"#005EB8",SEN:"#00853F",
+ SUI:"#DA291C",SWE:"#FECC02",TUN:"#E70013",TUR:"#E30A17",URU:"#55B5E5",UZB:"#0099B5"
+};
+
+/* ---- build catalog: SECTIONS = [{p,name,flag,codes[],names[],foils[]}] ---- */
+const SECTIONS = [];
+SECTIONS.push({p:"FWC", name:"World Cup 2026", flag:"🏆",
+  codes:DATA.fwc.codes, names:DATA.fwc.names, foil:c=>true});
+for (const p of DATA.order){
+  const t = DATA.teams[p];
+  SECTIONS.push({p, name:t.n, flag:t.f,
+    codes:Array.from({length:20},(_,i)=>p+(i+1)),
+    names:t.names, foil:(c,i)=>i<2});
+}
+const BY_PREFIX = {}; SECTIONS.forEach(s=>BY_PREFIX[s.p]=s);
+const ALL_CODES = []; const CODE_INFO = {};
+for (const s of SECTIONS) s.codes.forEach((c,i)=>{
+  ALL_CODES.push(c);
+  CODE_INFO[c] = {s, i, foil:s.foil(c,i), name:s.names[i]};
+});
+const TOTAL = ALL_CODES.length;
+const TOTAL_FOILS = ALL_CODES.filter(c=>CODE_INFO[c].foil).length;
+
+/* ---- state ---- */
+const LS_KEY = "panini-wc26-v1";
+const META_KEY = "panini-wc26-meta";
+let S = {};   // code -> [owned(0|1), spares]
+let lastSavedAt = 0;
+try { S = JSON.parse(localStorage.getItem(LS_KEY)||"{}") || {}; } catch(e){ S = {}; }
+try { lastSavedAt = (JSON.parse(localStorage.getItem(META_KEY)||"{}")||{}).t || 0; } catch(e){}
+function st(c){ return S[c] || [0,0]; }
+function setSt(c, o, sp){
+  o = o?1:0; sp = Math.max(0, sp|0);
+  if (!o && !sp) delete S[c]; else S[c] = [o, sp];
+}
+
+/* second copy in IndexedDB — some browsers wipe one store but not the other */
+function idb(){ return new Promise((res,rej)=>{
+  if (!window.indexedDB) return rej(new Error("no idb"));
+  const r = indexedDB.open("panini-wc26", 1);
+  r.onupgradeneeded = ()=>r.result.createObjectStore("kv");
+  r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
+});}
+function idbSet(v){ idb().then(db=>{ try{ db.transaction("kv","readwrite").objectStore("kv").put(v,"state"); }catch(e){} }).catch(()=>{}); }
+function idbGet(){ return idb().then(db=>new Promise(res=>{
+  const rq = db.transaction("kv").objectStore("kv").get("state");
+  rq.onsuccess = ()=>res(rq.result||null); rq.onerror = ()=>res(null);
+})).catch(()=>null); }
+
+let saveT = null, changesN = 0;
+function save(){
+  clearTimeout(saveT);
+  changesN++;
+  saveT = setTimeout(()=>{
+    const t = Date.now();
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(S));
+      localStorage.setItem(META_KEY, JSON.stringify({t}));
+    }catch(e){}
+    idbSet({t, s:S});
+    lastSavedAt = t;
+    maybeNudge();
+  }, 150);
+}
+function maybeNudge(){
+  let done = "";
+  try{ done = sessionStorage.getItem("wc26-nudged") || ""; }catch(e){}
+  if (changesN >= 30 && !done){
+    try{ sessionStorage.setItem("wc26-nudged","1"); }catch(e){}
+    setTimeout(()=>toast("Big session! Copy a backup (Trade & Sync) and paste it in Notes or WhatsApp — just in case"), 800);
+  }
+}
+/* recover from IndexedDB if localStorage was wiped or is older */
+idbGet().then(v=>{
+  if (!v || !v.s) return;
+  const localN = Object.keys(S).length, idbN = Object.keys(v.s).length;
+  if ((v.t||0) > lastSavedAt || (!localN && idbN)){
+    S = v.s; lastSavedAt = v.t||0;
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify(S));
+      localStorage.setItem(META_KEY, JSON.stringify({t:lastSavedAt}));
+    }catch(e){}
+    renderAll();
+    toast("Recovered your saved progress ✓");
+  }
+});
+if (navigator.storage && navigator.storage.persist) { try{ navigator.storage.persist().catch(()=>{}); }catch(e){} }
+
+/* ---- helpers ---- */
+const $ = id => document.getElementById(id);
+function counts(sec){
+  let own=0, sp=0;
+  for (const c of sec.codes){ const v=st(c); own+=v[0]; sp+=v[1]; }
+  return {own, sp, total:sec.codes.length};
+}
+function globalCounts(){
+  let own=0, sp=0, foil=0;
+  for (const c of ALL_CODES){ const v=st(c); own+=v[0]; sp+=v[1]; if(v[0]&&CODE_INFO[c].foil) foil++; }
+  return {own, sp, foil};
+}
+function numOf(code, sec){ // display number within section
+  if (sec.p==="FWC") return code==="00" ? "00" : code.replace("FWC","");
+  return code.replace(sec.p,"");
+}
+function haptic(){ if (navigator.vibrate) try{ navigator.vibrate(8); }catch(e){} }
+
+/* ---- toast + undo ---- */
+let toastT = null, undoSnap = null;
+function toast(msg, withUndo){
+  $("toastMsg").textContent = msg;
+  $("toastUndo").style.display = withUndo ? "" : "none";
+  $("toast").classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>$("toast").classList.remove("show"), withUndo?6000:2200);
+}
+function snapshot(){ undoSnap = JSON.stringify(S); }
+$("toastUndo").addEventListener("click", ()=>{
+  if (undoSnap!==null){ S = JSON.parse(undoSnap); undoSnap=null; save(); renderAll(); toast("Undone"); }
+});
+
+/* ---- header ---- */
+function renderHeader(){
+  const g = globalCounts();
+  $("hCount").innerHTML = g.own + "<small>/"+TOTAL+"</small>";
+  $("hBar").style.width = (100*g.own/TOTAL).toFixed(1)+"%";
+  $("hPct").textContent = (100*g.own/TOTAL).toFixed(g.own?1:0)+"%";
+  $("hFoil").textContent = "✦ "+g.foil+"/"+TOTAL_FOILS+" foils";
+  $("hSpare").textContent = "⇄ "+g.sp+" spares";
+}
+
+/* ---- team grid ---- */
+function renderGrid(){
+  const grid = $("teamGrid");
+  grid.innerHTML = "";
+  const q = $("qin").value.trim().toLowerCase();
+  const filter = q && /^[a-zñç ]+$/i.test(q) ? q : "";
+  for (const sec of SECTIONS){
+    const c = counts(sec);
+    const el = document.createElement("button");
+    el.className = "ttile" + (c.own===c.total ? " complete":"");
+    el.setAttribute("aria-label", sec.name+" — "+c.own+" of "+c.total+" owned");
+    if (filter && !(sec.p.toLowerCase().includes(filter) || sec.name.toLowerCase().includes(filter)))
+      el.classList.add("hidden");
+    const col = COLORS[sec.p] || "#888";
+    el.innerHTML =
+      '<span class="flag">'+sec.flag+'</span>'+
+      '<span class="code">'+sec.p+'</span>'+
+      '<span class="tname">'+sec.name+'</span>'+
+      '<span class="tbar"><i style="width:'+(100*c.own/c.total)+'%;background:'+col+'"></i></span>'+
+      '<span class="tstat">'+
+        (c.own===c.total ? '<span class="done">✓ complete</span>'
+                         : '<span class="miss">'+(c.total-c.own)+' missing</span>')+
+        (c.sp ? '<span class="sp">⇄'+c.sp+'</span>' : '')+
+      '</span>';
+    el.addEventListener("click", ()=>openSheet(sec.p));
+    grid.appendChild(el);
+  }
+}
+
+/* ---- team sheet ---- */
+let curP = null, mode = "album", photoURL = null;
+function openSheet(p){
+  curP = p; mode = "album";
+  $("modeAlbum").classList.add("on"); $("modeSpares").classList.remove("on","sp");
+  clearPhoto();
+  renderSheet();
+  $("sheet").classList.add("open"); $("sheetBack").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){
+  $("sheet").classList.remove("open"); $("sheetBack").classList.remove("open");
+  document.body.style.overflow = "";
+  clearPhoto();
+  renderGrid(); renderHeader();
+}
+$("shClose").addEventListener("click", closeSheet);
+$("sheetBack").addEventListener("click", closeSheet);
+
+function renderSheet(){
+  const sec = BY_PREFIX[curP];
+  const c = counts(sec);
+  $("shFlag").textContent = sec.flag;
+  $("shName").textContent = sec.name;
+  $("shSub").textContent = c.own+"/"+c.total+" owned · "+c.sp+" spares"+(c.own===c.total ? " · ✓ COMPLETE" : "");
+  const grid = $("sgrid");
+  grid.classList.toggle("sparemode", mode==="spares");
+  grid.innerHTML = "";
+  sec.codes.forEach((code, i)=>{
+    const v = st(code), info = CODE_INFO[code];
+    const el = document.createElement("button");
+    el.className = "stile" + (v[0]?" owned":"") + (info.foil?" foil":"");
+    el.setAttribute("aria-label", code+" "+info.name+(v[0]?" — owned":" — missing")+(v[1]?", "+v[1]+" spares":""));
+    let inner = '<span class="num">'+numOf(code,sec)+'</span><span class="nm">'+info.name+'</span>';
+    if (v[0] && mode==="album") inner += '<span class="checkmark">✓</span>';
+    if (v[1]) inner += '<span class="dupe">×'+v[1]+'</span>';
+    if (mode==="spares" && v[1]) inner += '<button class="minus" data-minus="1" aria-label="Remove one spare">−</button>';
+    el.innerHTML = inner;
+    el.addEventListener("click", (ev)=>{
+      if (ev.target.dataset && ev.target.dataset.minus){
+        setSt(code, v[0], v[1]-1);
+      } else if (mode==="album"){
+        setSt(code, !v[0], v[1]);
+      } else {
+        setSt(code, v[0], v[1]+1);
+      }
+      haptic(); save(); renderSheet();
+    });
+    grid.appendChild(el);
+  });
+}
+$("modeAlbum").addEventListener("click", ()=>{
+  mode="album"; $("modeAlbum").classList.add("on"); $("modeSpares").classList.remove("on","sp"); renderSheet();
+});
+$("modeSpares").addEventListener("click", ()=>{
+  mode="spares"; $("modeSpares").classList.add("on","sp"); $("modeAlbum").classList.remove("on"); renderSheet();
+});
+$("shAll").addEventListener("click", ()=>{
+  const sec = BY_PREFIX[curP]; snapshot();
+  sec.codes.forEach(c=>{ const v=st(c); setSt(c,1,v[1]); });
+  save(); renderSheet(); toast(sec.p+" — all "+sec.codes.length+" marked owned", true);
+});
+$("shCopy").addEventListener("click", ()=>{
+  const sec = BY_PREFIX[curP];
+  const miss = sec.codes.filter(c=>!st(c)[0]).map(c=>numOf(c,sec));
+  const txt = miss.length ? sec.p+": "+compressNums(miss).join(" ") : sec.p+": complete ✓";
+  copyText(txt, "Missing list copied — "+sec.p);
+});
+
+/* ---- photo assist ---- */
+$("shPhoto").addEventListener("click", ()=>{
+  if ($("photoArea").classList.contains("show")) { clearPhoto(); return; }
+  $("photoInput").click();
+});
+$("photoInput").addEventListener("change", (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  clearPhoto();
+  photoURL = URL.createObjectURL(f);
+  $("photoImg").src = photoURL;
+  $("photoArea").classList.add("show");
+  e.target.value = "";
+});
+$("photoArea").addEventListener("click", ()=>$("photoArea").classList.toggle("zoom"));
+function clearPhoto(){
+  if (photoURL){ URL.revokeObjectURL(photoURL); photoURL = null; }
+  $("photoArea").classList.remove("show","zoom");
+  $("photoImg").removeAttribute("src");
+}
+
+/* ---- number compression: [1,2,3,5,13] -> ["1-3","5","13"] ---- */
+function compressNums(arr){
+  const ns = arr.map(Number).sort((a,b)=>a-b);
+  const out = []; let i = 0;
+  while (i < ns.length){
+    let j = i;
+    while (j+1 < ns.length && ns[j+1] === ns[j]+1) j++;
+    out.push(j-i >= 2 ? ns[i]+"-"+ns[j] : (j>i ? ns[i]+" "+ns[j] : ""+ns[i]));
+    i = j+1;
+  }
+  return out;
+}
+
+/* ---- quick add / parse ---- */
+// Grammar: tokens; letter tokens set team; "7", "3-9", "7x3" apply to team. Returns {applied, msg} or null.
+function parseApply(text, dest){
+  const tokens = text.toUpperCase().split(/[\s,;:+.]+/).filter(Boolean);
+  if (!tokens.length) return null;
+  let team = null; const done = {}; let any = false; let sparesMode = dest === "spares";
+  const apply = (n, times)=>{
+    if (!team) return;
+    const sec = BY_PREFIX[team]; if (!sec) return;
+    let code;
+    if (team === "FWC") code = (n===0 ? "00" : "FWC"+n);
+    else code = team + n;
+    if (!CODE_INFO[code]) return;
+    const v = st(code);
+    if (sparesMode) setSt(code, v[0], v[1] + (times||1));
+    else setSt(code, 1, v[1]);
+    (done[team] = done[team] || []).push(n + (sparesMode && times>1 ? "×"+times : ""));
+    any = true;
+  };
+  for (const tk of tokens){
+    if (tk === "SPARES" || tk === "SPARE" || tk === "REP" || tk === "DUP"){ sparesMode = true; continue; }
+    let m;
+    if (m = tk.match(/^([A-ZÑ]{2,})(\d+)$/)){ // mex7
+      if (BY_PREFIX[m[1]]){ team = m[1]; apply(+m[2], 1); continue; }
+    }
+    if (/^[A-ZÑ]{2,}$/.test(tk)){
+      if (BY_PREFIX[tk]) team = tk;
+      continue;
+    }
+    if (m = tk.match(/^(\d+)-(\d+)$/)){
+      for (let n = +m[1]; n <= +m[2] && n <= 99; n++) apply(n, 1);
+      continue;
+    }
+    if (m = tk.match(/^(\d+)[X×](\d+)$/)){ apply(+m[1], +m[2]); continue; }
+    if (/^\d+$/.test(tk)) apply(+tk, 1);
+  }
+  if (!any) return null;
+  const parts = Object.keys(done).map(t=>t+" "+done[t].join(","));
+  return {msg: (sparesMode?"Spares +":"Owned: ")+parts.join(" · ")};
+}
+
+const qin = $("qin");
+let qDest = "album";
+$("qdest").addEventListener("click", ()=>{
+  qDest = qDest==="album" ? "spares" : "album";
+  $("qdest").textContent = qDest==="album" ? "→ Album" : "→ Spares";
+  $("qdest").classList.toggle("spares", qDest==="spares");
+  qin.focus();
+});
+qin.addEventListener("input", renderGrid);
+qin.addEventListener("keydown", (e)=>{
+  if (e.key !== "Enter") return;
+  snapshot();
+  const r = parseApply(qin.value, qDest);
+  if (r){ save(); qin.value=""; renderAll(); toast(r.msg, true); }
+  else if (qin.value.trim()) toast("Couldn't read that — try: MEX 3 7-9");
+});
+
+/* ---- trade view ---- */
+function missingText(){
+  const lines = [];
+  let missTotal = 0;
+  for (const sec of SECTIONS){
+    const miss = sec.codes.filter(c=>!st(c)[0]);
+    missTotal += miss.length;
+    if (!miss.length) continue;
+    if (miss.length === sec.codes.length) lines.push(sec.p+": all ("+miss.length+")");
+    else lines.push(sec.p+": "+compressNums(miss.map(c=>numOf(c,sec))).join(" "));
+  }
+  if (!missTotal) return {txt:"", n:0};
+  return {txt:"MISSING · Panini WC26 ("+missTotal+")\n"+lines.join("\n"), n:missTotal};
+}
+function sparesText(){
+  const lines = []; let n = 0;
+  for (const sec of SECTIONS){
+    const parts = [];
+    for (const c of sec.codes){
+      const v = st(c);
+      if (v[1] > 0){ parts.push(numOf(c,sec)+(v[1]>1?"×"+v[1]:"")); n += v[1]; }
+    }
+    if (parts.length) lines.push(sec.p+": "+parts.join(" "));
+  }
+  if (!n) return {txt:"", n:0};
+  return {txt:"SPARES · Panini WC26 ("+n+")\n"+lines.join("\n"), n};
+}
+function renderTrade(){
+  const g = globalCounts();
+  $("tOwn").textContent = g.own;
+  $("tMiss").textContent = TOTAL - g.own;
+  $("tSpare").textContent = g.sp;
+  $("tFoil").textContent = g.foil+"/"+TOTAL_FOILS;
+  const m = missingText(), s = sparesText();
+  $("missBox").textContent = m.n ? m.txt : "";
+  if (!m.n) $("missBox").innerHTML = '<span class="empty">Album complete — nothing missing! 🏆</span>';
+  $("spareBox").textContent = s.n ? s.txt : "";
+  if (!s.n) $("spareBox").innerHTML = '<span class="empty">No spares logged yet. Open a team → “Spares +” mode and tap away.</span>';
+}
+function copyText(txt, msg){
+  (navigator.clipboard && navigator.clipboard.writeText
+    ? navigator.clipboard.writeText(txt)
+    : Promise.reject()
+  ).then(()=>toast(msg)).catch(()=>{
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(msg); }catch(e){ toast("Copy failed — select & copy manually"); }
+    ta.remove();
+  });
+}
+$("copyMiss").addEventListener("click", ()=>{ const m=missingText(); copyText(m.txt||"Album complete ✓","Missing list copied"); });
+$("copySpare").addEventListener("click", ()=>{ const s=sparesText(); copyText(s.txt||"No spares","Spares list copied"); });
+
+const SCAN_PROMPT =
+"These photos show pages of my Panini FIFA World Cup 2026 sticker album. Each team section has 20 numbered slots (1-20; slots 1-2 are foil badges, 13 is the team photo). A FILLED slot shows a pasted sticker; an EMPTY slot shows the printed gray placeholder with its number.\n\nFor each team page visible, output exactly one line: the team's 3-letter code (as printed on the page, e.g. MEX, ARG, FWC), a colon, then the numbers of the FILLED slots separated by spaces, using ranges for consecutive runs. Example:\nMEX: 1 3 5-9 13\n\nIf unsure about a slot, list it at the end of the line as ?N. Output only these lines, no other text.";
+$("copyPrompt").addEventListener("click", ()=>copyText(SCAN_PROMPT, "Scan prompt copied — paste it to Claude with your photos"));
+
+/* ---- import ---- */
+$("doImport").addEventListener("click", ()=>{
+  const raw = $("importBox").value.trim();
+  if (!raw) return toast("Nothing to import");
+  snapshot();
+  // backup JSON?
+  if (raw[0] === "{"){
+    try{
+      const j = JSON.parse(raw);
+      const map = j.s || j;
+      let n = 0;
+      for (const k in map){
+        if (!CODE_INFO[k]) continue;
+        const v = map[k];
+        if (Array.isArray(v)){ setSt(k, v[0], v[1]); n++; }
+      }
+      save(); renderAll(); $("importBox").value = "";
+      return toast("Backup imported — "+n+" stickers restored", true);
+    }catch(e){ return toast("That JSON didn't parse — check the backup text"); }
+  }
+  let ok = 0, msgs = [];
+  for (const line of raw.split(/\n+/)){
+    const clean = line.replace(/[?]/g, "");
+    const dest = /^\s*(SPARES?|REP|DUP)/i.test(clean) ? "spares" : "album";
+    const r = parseApply(clean, dest);
+    if (r){ ok++; msgs.push(r.msg); }
+  }
+  if (ok){ save(); renderAll(); $("importBox").value = ""; toast("Imported "+ok+" line"+(ok>1?"s":""), true); }
+  else toast("Couldn't read that — lines look like MEX: 1 3 5-9");
+});
+
+/* ---- backup ---- */
+function backupJSON(){
+  return JSON.stringify({app:"panini-wc26", exported:new Date().toISOString(), s:S});
+}
+$("expCopy").addEventListener("click", ()=>copyText(backupJSON(), "Backup copied — paste it in Import on the other device"));
+$("expFile").addEventListener("click", async ()=>{
+  const data = backupJSON();
+  const name = "panini-wc26-backup-"+new Date().toISOString().slice(0,10)+".json";
+  if (window.claude && window.claude.downloads && window.claude.downloads.save){
+    try{ await window.claude.downloads.save({filename:name, data}); toast("Backup saved"); return; }
+    catch(e){ /* fall through */ }
+  }
+  try{
+    const url = URL.createObjectURL(new Blob([data], {type:"application/json"}));
+    const a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    toast("Backup downloaded");
+  }catch(e){
+    copyText(data, "Download unavailable here — backup copied to clipboard instead");
+  }
+});
+let resetArm = null;
+$("resetAll").addEventListener("click", ()=>{
+  if (resetArm){ clearTimeout(resetArm); resetArm=null;
+    snapshot(); S = {}; save(); renderAll();
+    $("resetAll").textContent = "Reset everything";
+    toast("Everything reset", true); return;
+  }
+  $("resetAll").textContent = "Tap again to confirm reset";
+  resetArm = setTimeout(()=>{ $("resetAll").textContent="Reset everything"; resetArm=null; }, 3500);
+});
+
+/* ---- tabs ---- */
+function showTab(t){
+  $("view-album").style.display = t==="album" ? "" : "none";
+  $("view-trade").style.display = t==="trade" ? "" : "none";
+  $("tabAlbum").classList.toggle("on", t==="album");
+  $("tabTrade").classList.toggle("on", t==="trade");
+  if (t==="trade") renderTrade();
+  window.scrollTo(0,0);
+}
+$("tabAlbum").addEventListener("click", ()=>showTab("album"));
+$("tabTrade").addEventListener("click", ()=>showTab("trade"));
+
+function renderAll(){ renderHeader(); renderGrid(); if ($("view-trade").style.display !== "none") renderTrade(); if ($("sheet").classList.contains("open")) renderSheet(); }
+renderAll();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:")
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
