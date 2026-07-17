@@ -391,10 +391,16 @@ function idb(){ return new Promise((res,rej)=>{
   r.onupgradeneeded = ()=>r.result.createObjectStore("kv");
   r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
 });}
-function idbSet(v){ idb().then(db=>{ try{ db.transaction("kv","readwrite").objectStore("kv").put(v,"state"); }catch(e){} }).catch(()=>{}); }
+function idbSet(v){ idb().then(db=>{ try{
+  const tx = db.transaction("kv","readwrite");
+  tx.objectStore("kv").put(v,"state");
+  tx.oncomplete = tx.onabort = ()=>db.close();
+}catch(e){ db.close(); } }).catch(()=>{}); }
 function idbGet(){ return idb().then(db=>new Promise(res=>{
-  const rq = db.transaction("kv").objectStore("kv").get("state");
+  const tx = db.transaction("kv");
+  const rq = tx.objectStore("kv").get("state");
   rq.onsuccess = ()=>res(rq.result||null); rq.onerror = ()=>res(null);
+  tx.oncomplete = tx.onabort = ()=>db.close();
 })).catch(()=>null); }
 
 let saveT = null, changesN = 0;
